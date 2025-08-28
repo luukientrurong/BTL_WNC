@@ -1,0 +1,502 @@
+﻿@model List<MyTask>
+@{
+    ViewData["Title"] = "Danh sách công việc";
+    string role = ViewBag.Role as string ?? "";
+    int projectId = ViewBag.ProjectId ?? 0;
+    String projectName = ViewBag.ProjectName ?? "";
+}
+
+<header>
+    <style>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" > /* Reset cơ bản */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Container chính */
+        .task-page-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #1a1a1a;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-add-task {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2);
+        }
+
+            .btn-add-task:hover {
+                background-color: #0056b3;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+            }
+
+        /* Task Controls */
+        .task-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-bar {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            flex-grow: 1;
+            font-size: 0.95rem;
+            min-width: 200px;
+        }
+
+        .filter-status, .sort-options {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fff;
+            font-size: 0.95rem;
+            min-width: 150px;
+        }
+
+        /* Task List Container */
+        .task-list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Task Card */
+        .task-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+            .task-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .task-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .task-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .task-detail-label {
+            font-weight: 500;
+            color: #777;
+        }
+
+        /* Status */
+        .status {
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            display: inline-block;
+            text-transform: capitalize;
+        }
+
+            .status.todo {
+                background-color: #ffebee;
+                color: #c62828;
+            }
+
+            .status.inprogress {
+                background-color: #fff3e0;
+                color: #ef6c00;
+            }
+
+            .status.done {
+                background-color: #e8f5e9;
+                color: #2e7d32;
+            }
+
+        /* No Task */
+        .no-task {
+            color: #666;
+            text-align: center;
+            font-style: italic;
+            padding: 40px 0;
+            font-size: 1rem;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            display: none; /* Ẩn ban đầu, JS sẽ điều khiển */
+        }
+
+        /* Ẩn thẻ khi không khớp bộ lọc */
+        .task-card.hidden {
+            display: none;
+        }
+
+        .btn-delete-task {
+            background: transparent;
+            border: none;
+            color: #d11a2a;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            margin-left: 10px;
+        }
+
+            .btn-delete-task:hover {
+                color: #a50e1d;
+            }
+
+        .status-select {
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid #ddd;
+            background-color: #fff;
+            cursor: pointer;
+        }
+
+            .status-select option[value="To Do"] {
+                background-color: #ffebee;
+                color: #c62828;
+            }
+
+            .status-select option[value="In Progress"] {
+                background-color: #fff3e0;
+                color: #ef6c00;
+            }
+
+            .status-select option[value="Done"] {
+                background-color: #e8f5e9;
+                color: #2e7d32;
+            }
+
+        .task-detail {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .task-detail-label {
+            font-weight: 500;
+            color: #777;
+            font-size: 0.85rem;
+        }
+
+        .task-detail-status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: capitalize;
+            display: inline-block;
+        }
+
+            /* Màu sắc cho từng trạng thái */
+            .task-detail-status[data-status="To Do"] {
+                background-color: #ffebee;
+                color: #c62828;
+                border: 1px solid #ffcdd2;
+            }
+
+            .task-detail-status[data-status="In Progress"] {
+                background-color: #fff3e0;
+                color: #ef6c00;
+                border: 1px solid #ffe0b2;
+            }
+
+            .task-detail-status[data-status="Done"] {
+                background-color: #e8f5e9;
+                color: #2e7d32;
+                border: 1px solid #c8e6c9;
+            }
+
+            /* Hiệu ứng hover nhẹ */
+            .task-detail-status:hover {
+                opacity: 0.9;
+                transform: scale(1.02);
+                transition: all 0.2s ease;
+            }
+
+    </style>
+</header>
+<a asp-action="MyProjects" asp-controller="Projects" class="btn btn-secondary mt-2">Quay Lại</a>
+<div class="task-page-container">
+    <div class="header">
+        <h2 class="page-title">Danh sách công việc của dự án @projectName</h2>
+        @if (role == "Owner" || role == "Manager")
+        {
+            <a href="@Url.Action("Create", "Task", new { projectId = projectId })" class="btn-add-task">
+                + Thêm công việc
+            </a>
+        }
+    </div>
+
+    <!-- Bộ lọc, tìm kiếm, sắp xếp -->
+    <div class="task-controls">
+        <input type="text" id="searchBar" placeholder="Tìm kiếm công việc..." class="search-bar" onkeyup="filterTasks()" />
+        <select id="filterStatus" class="filter-status" onchange="filterTasks()">
+            <option value="">Tất cả trạng thái</option>
+            <option value="To Do">To Do</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Done">Done</option>
+        </select>
+        <select id="sortOptions" class="sort-options" onchange="sortTasks()">
+            <option value="due-date">Hạn chót</option>
+            <option value="created-at">Ngày tạo</option>
+            <option value="status">Trạng thái</option>
+        </select>
+        <label style="display: flex; align-items: center; gap: 5px;">
+            <input type="checkbox" id="myTasksOnly" onchange="filterTasks()" />
+            Task của tôi
+        </label>
+        <a href="@Url.Action("Members", "Projects", new { id = projectId })" class="btn-add-task">
+            Danh sách thành viên
+        </a>
+    </div>
+
+    <div class="task-list-container" id="taskList">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var task in Model)
+            {
+                <div class="task-card"
+                     data-task-id="@task.TaskID"
+                     data-task-name="@task.TaskName.ToLower()"
+                     data-status="@task.Status"
+                     data-due-date="@task.DueDate?.ToString("yyyy-MM-dd")"
+                     data-created-at="@task.CreatedAt.ToString("yyyy-MM-dd HH:mm")"
+                     data-assigned-to="@task.AssignedTo">
+                    <div class="task-header">
+                        <span class="task-name">@task.TaskName</span>
+                        @{
+                            bool canUpdate = false;
+                            if (role == "Owner")
+                            {
+                                canUpdate = true;
+                            }
+                            else if (role == "Manager" && (task.CreatedBy == ViewBag.CurrentUserId || task.AssignedTo == ViewBag.CurrentUserId))
+                            {
+                                canUpdate = true;
+                            }
+                            else if (role == "Member" && task.AssignedTo == ViewBag.CurrentUserId)
+                            {
+                                canUpdate = true;
+                            }
+                        }
+                        @if(canUpdate){
+                            <select class="status-select" onchange="updateTaskStatus(@task.TaskID, this.value)">
+                                <option value="To Do" selected="@(task.Status == "To Do" ? "selected" : null)">To Do</option>
+                                <option value="In Progress" selected="@(task.Status == "In Progress" ? "selected" : null)">In Progress</option>
+                                <option value="Done" selected="@(task.Status == "Done" ? "selected" : null)">Done</option>
+                            </select>
+                        }  else{
+                            <div class="task-detail">
+                                <span class="task-detail-label">Status:</span>
+                                <span class="task-detail-status" data-status="@task.Status">@task.Status</span>
+                            </div>
+
+                        }
+                        @if (role == "Owner" || role == "Manager")
+                        {
+                            <button class="btn-delete-task" onclick="deleteTask(@task.TaskID)">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        }
+                    </div>
+                    <div class="task-details">
+                        <div>
+                            <span class="task-detail-label">Hạn chót:</span>
+                            <span>@task.DueDate?.ToString("dd/MM/yyyy")</span>
+                        </div>
+                        <div>
+                            <span class="task-detail-label">Người được giao:</span>
+                            <span style="display:none">@task.AssignedTo</span>
+                            <span>@task.User.FullName</span>
+                        </div>
+                        <div>
+                            <span class="task-detail-label">Ngày tạo:</span>
+                            <span>@task.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <p class="no-task" id="noTaskMessage">Chưa có công việc nào cho dự án này.</p>
+        }
+    </div>
+</div>
+
+<script>
+    // Lưu trữ danh sách thẻ công việc
+    const taskList = document.getElementById('taskList');
+    const taskCards = Array.from(taskList.getElementsByClassName('task-card'));
+    const noTaskMessage = document.getElementById('noTaskMessage') || document.createElement('p');
+    const currentUserId = @ViewBag.CurrentUserId;
+
+    if (!noTaskMessage.id) {
+        noTaskMessage.className = 'no-task';
+        noTaskMessage.id = 'noTaskMessage';
+        noTaskMessage.textContent = 'Không tìm thấy công việc phù hợp.';
+        taskList.appendChild(noTaskMessage);
+    }
+
+    // Hàm lọc và tìm kiếm
+    function filterTasks() {
+        const searchQuery = document.getElementById('searchBar').value.toLowerCase();
+        const filterStatus = document.getElementById('filterStatus').value;
+        const myTasksOnly = document.getElementById('myTasksOnly').checked;
+
+        let visibleTasks = 0;
+
+        taskCards.forEach(card => {
+            const taskName = card.getAttribute('data-task-name');
+            const status = card.getAttribute('data-status');
+            const assignedTo = card.getAttribute('data-assigned-to');
+
+            const matchesSearch = taskName.includes(searchQuery);
+            const matchesStatus = !filterStatus || status === filterStatus;
+            const matchesAssignedTo = !myTasksOnly || assignedTo == currentUserId; 
+
+            if (matchesSearch && matchesStatus && matchesAssignedTo) {
+                card.classList.remove('hidden');
+                visibleTasks++;
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+
+        noTaskMessage.style.display = visibleTasks === 0 ? 'block' : 'none';
+    }
+
+    // Hàm sắp xếp
+    function sortTasks() {
+        const sortOption = document.getElementById('sortOptions').value;
+        const sortedCards = taskCards.sort((a, b) => {
+            if (sortOption === 'due-date') {
+                const dateA = a.getAttribute('data-due-date') || '9999-12-31';
+                const dateB = b.getAttribute('data-due-date') || '9999-12-31';
+                return dateA.localeCompare(dateB);
+            } else if (sortOption === 'created-at') {
+                const dateA = a.getAttribute('data-created-at');
+                const dateB = b.getAttribute('data-created-at');
+                return dateA.localeCompare(dateB);
+            } else if (sortOption === 'status') {
+                const statusA = a.getAttribute('data-status');
+                const statusB = b.getAttribute('data-status');
+                return statusA.localeCompare(statusB);
+            }
+        });
+
+        // Xóa và thêm lại các thẻ theo thứ tự đã sắp xếp
+        taskList.innerHTML = '';
+        sortedCards.forEach(card => taskList.appendChild(card));
+        taskList.appendChild(noTaskMessage); // Đảm bảo thông báo "không có công việc" ở cuối
+
+        // Gọi lại filter để áp dụng bộ lọc hiện tại
+        filterTasks();
+    }
+    //Xóa task
+     function deleteTask(taskId) {
+        if (!confirm("Bạn có chắc muốn xóa công việc này?")) return;
+
+        fetch(`/Task/Delete/${taskId}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                const card = document.querySelector(`.task-card[data-task-id="${taskId}"]`);
+                if (card) {
+                    card.remove();
+                    filterTasks();
+                }
+            };
+           
+        })
+        .catch(error => {
+            console.error("Chi tiết lỗi:", error.message);
+            alert(error.message);
+        });
+    }
+    //Cập nhật  status
+    function updateTaskStatus(taskId, newStatus) {
+        fetch(`/Task/UpdateStatus`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ taskId: taskId, status: newStatus })
+        })
+        .then(response => {
+            if (response.ok) {
+                return response.json();
+            } else if (response.status === 403) {
+                throw new Error("Bạn không có quyền cập nhật trạng thái này.");
+            } else {
+                throw new Error("Cập nhật trạng thái thất bại.");
+            }
+        })
+        .then(data => {
+            // Cập nhật data-status trên task-card để filter vẫn hoạt động
+            const card = document.querySelector(`.task-card[data-task-id="${taskId}"]`);
+            if (card) {
+                card.setAttribute('data-status', data.Status);
+                filterTasks(); // Gọi lại filter để cập nhật giao diện
+            }
+        })
+        .catch(error => {
+            console.error("Chi tiết lỗi:", error.message);
+            alert(error.message);
+            // Hoàn nguyên trạng thái nếu lỗi
+            const select = document.querySelector(`.task-card[data-task-id="${taskId}"] .status-select`);
+            select.value = card.getAttribute('data-status'); // Giữ trạng thái cũ
+        });
+    }
+
+</script>

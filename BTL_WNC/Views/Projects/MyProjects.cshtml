@@ -1,0 +1,77 @@
+﻿@model List<BTL_WNC.Models.MyProject>
+
+@{
+    ViewData["Title"] = "Dự án của bạn";
+}
+
+<h2 class="mb-4"><i class="fas fa-folder-open me-2"></i>Danh sách dự án của bạn</h2>
+
+<a asp-action="Create" class="btn btn-success mb-4">
+    <i class="fas fa-plus me-1"></i> Tạo Dự Án Mới
+</a>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var project in Model)
+    {
+        <div class="col" id="project-@project.ProjectID">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">@project.ProjectName</h5>
+                    <p class="card-text text-muted">@project.Description</p>
+                    <p class="card-text">
+                        <strong><i class="fas fa-hourglass-start me-1"></i>Bắt đầu:</strong>
+                        @project.StartDate?.ToString("dd/MM/yyyy")
+                    </p>
+                    <p class="card-text">
+                        <strong><i class="fas fa-hourglass-end me-1"></i>Kết thúc:</strong>
+                        @project.EndDate?.ToString("dd/MM/yyyy")
+                    </p>
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" asp-controller="Task" asp-route-id="@project.ProjectID" class="btn btn-primary">
+                            <i class="fas fa-eye me-1"></i> Xem chi tiết
+                        </a>
+                        <button class="btn btn-danger" onclick="deleteProject(@project.ProjectID, '@project.ProjectName')">
+                            <i class="fas fa-trash me-1"></i> Xóa
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    function deleteProject(projectId, projectName) {
+        if (!confirm(`Bạn có chắc muốn xóa dự án "${projectName}" không? Hành động này không thể hoàn tác.`)) {
+            return;
+        }
+
+        const data = { id: Number(projectId) };
+        console.log("Sending:", data);
+
+        fetch('/Projects/Delete', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+            },
+            body: JSON.stringify(data)
+        })
+        .then(res => {
+            console.log("Status:", res.status);
+            return res.json();
+        })
+        .then(data => {
+            console.log("Response:", data);
+            if (data.success) {
+                alert(`Dự án "${projectName}" đã được xóa thành công.`);
+                document.querySelector(`#project-${projectId}`).remove();
+            } else {
+                alert("Không thể xóa dự án: " + (data.message || "Lỗi không xác định"));
+            }
+        })
+        .catch(error => {
+            alert("Lỗi kết nối: " + error);
+        });
+    }
+</script>

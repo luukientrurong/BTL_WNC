@@ -1,0 +1,68 @@
+﻿@model MyTask
+@{
+    ViewData["Title"] = "Thêm công việc mới";
+    var projectMembers = ViewBag.ProjectMembers as List<ProjectMember>;
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Create" method="post">
+    <input type="hidden" asp-for="ProjectID" value="@ViewBag.ProjectId" />
+
+    <div class="form-group">
+        <label asp-for="TaskName"></label>
+        <input asp-for="TaskName" class="form-control" />
+        <span asp-validation-for="TaskName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="DueDate">Hạn chót</label>
+        <input asp-for="DueDate" type="date" class="form-control" />
+        <span asp-validation-for="DueDate" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="AssignedTo">Giao cho</label>
+        <select asp-for="AssignedTo" class="form-control">
+            <option value="">-- Chọn thành viên --</option>
+            @if (projectMembers != null)
+            {
+                @foreach (var projectMember in projectMembers)
+                {
+                    <option value="@projectMember.User.UserID">@projectMember.User.Email</option>
+                }
+            }
+           
+        </select>
+        <span asp-validation-for="AssignedTo" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Status">Trạng thái</label>
+        <select asp-for="Status" class="form-control">
+            <option value="To Do">To Do</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Done">Done</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-success mt-2">Tạo công việc</button>
+    <a asp-action="Index" asp-route-id="@ViewBag.ProjectId" class="btn btn-secondary mt-2">Quay lại</a>
+</form>
+
+@section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+}
+
+<style>
+    h2 {
+        margin-bottom: 20px;
+    }
+    .form-group {
+        margin-bottom: 15px;
+    }
+    .form-control {
+        border-radius: 6px;
+        padding: 10px;
+    }
+</style>

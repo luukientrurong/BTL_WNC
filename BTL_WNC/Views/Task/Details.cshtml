@@ -1,0 +1,17 @@
+﻿@model BTL_WNC.Models.MyProject
+
+@{
+    ViewData["Title"] = "Chi tiết dự án";
+}
+
+<div class="card shadow p-4">
+    <h2 class="mb-3">@Model.ProjectName</h2>
+    <p><strong>Mô tả:</strong> @Model.Description</p>
+    <p><strong>Ngày bắt đầu:</strong> @Model.StartDate?.ToString("dd/MM/yyyy")</p>
+    <p><strong>Ngày kết thúc:</strong> @Model.EndDate?.ToString("dd/MM/yyyy")</p>
+    <p><strong>Người tạo (ID):</strong> @Model.CreatedBy</p>
+    <p><strong>Ngày tạo:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+
+    <a asp-action="MyProjects" class="btn btn-secondary mt-3">← Quay lại danh sách</a>
+</div>
+<a asp-action="Members" asp-route-id="@Model.ProjectID" class="btn btn-info mt-3">👥 Xem thành viên</a>
